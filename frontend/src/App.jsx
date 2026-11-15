@@ -3,6 +3,7 @@ import { useAuth } from './auth/AuthContext.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import ComplaintListPage from './pages/ComplaintListPage.jsx'
 import ComplaintDetailPage from './pages/ComplaintDetailPage.jsx'
+import ComplaintCreatePage from './pages/ComplaintCreatePage.jsx'
 import StatisticsPage from './pages/StatisticsPage.jsx'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/complaints" replace />} />
           <Route path="/complaints" element={<ComplaintListPage />} />
+          <Route path="/complaints/new" element={<ComplaintCreatePage />} />
           <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
           <Route path="/statistics" element={<StatisticsPage />} />
           <Route path="*" element={<p className="message">없는 화면입니다.</p>} />

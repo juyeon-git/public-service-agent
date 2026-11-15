@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, formatDateTime } from '../api.js'
 import { STATUSES } from '../constants.js'
 import StatusBadge from '../components/StatusBadge.jsx'
@@ -39,6 +39,7 @@ export default function ComplaintListPage() {
         <span className="summary">
           총 {complaints.length}건 · 지연 <strong className="text-danger">{delayedCount}</strong>건
         </span>
+        <Link to="/complaints/new" className="btn btn-primary">+ 민원 접수</Link>
       </div>
 
       <div className="filters">

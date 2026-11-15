@@ -18,4 +18,7 @@ public class Applicant {
 
     @Column(nullable = false, length = 50)
     private String name;
+
+    @Column(length = 20)
+    private String phone;       // 개인정보: 화면에는 가운데를 가려서(마스킹) 보낸다
 }

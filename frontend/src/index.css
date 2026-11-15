@@ -138,3 +138,16 @@ h3 { font-size: 1rem; margin: 1.2rem 0 0.6rem; }
 .user-box .role { color: #94a3b8; font-size: 0.8rem; margin-left: 0.2rem; }
 .btn-logout { background: transparent; border: 1px solid #475569; color: #e2e8f0; border-radius: 6px; padding: 0.3rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.8rem; }
 .btn-logout:hover { background: #334155; }
+
+/* 민원 접수 */
+a.btn { display: inline-block; text-decoration: none; }
+.form-row textarea { max-width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; resize: vertical; }
+.hint { margin: 0.4rem 0 0; font-size: 0.85rem; color: #4b5563; }
+.search-row { display: flex; gap: 0.5rem; max-width: 420px; margin-bottom: 0.8rem; }
+.search-row input { flex: 1; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.applicant-list { list-style: none; padding: 0; margin: 0; max-width: 420px; border: 1px solid var(--border); border-radius: 6px; }
+.applicant-list li + li { border-top: 1px solid var(--border); }
+.applicant-list button { width: 100%; display: flex; gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem; background: none; border: none; cursor: pointer; font: inherit; text-align: left; }
+.applicant-list button:hover { background: #eff6ff; }
+.selected-applicant { display: flex; gap: 0.8rem; align-items: center; }
+.btn-link { background: none; border: none; color: var(--primary); cursor: pointer; font: inherit; padding: 0; }
