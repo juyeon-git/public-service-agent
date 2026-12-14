@@ -23,3 +23,11 @@ server:
       cookie:
         http-only: true     # JavaScript로 세션 쿠키를 읽을 수 없게 (XSS 대비)
         same-site: lax      # 다른 사이트에서 보낸 요청에는 쿠키를 붙이지 않음 (CSRF 대비)
+
+# LLM API (AI Agent). OpenAI 호환 형식이라 주소·모델만 바꾸면 Ollama(로컬, 무료)와 OpenAI 둘 다 사용 가능
+#  - Ollama(기본값): 키 필요 없음, 데이터가 내 PC 밖으로 나가지 않음
+#  - OpenAI: LLM_BASE_URL=https://api.openai.com/v1, LLM_MODEL=모델이름, LLM_API_KEY=sk-... 를 환경 변수로 주입
+llm:
+  base-url: ${LLM_BASE_URL:http://localhost:11434/v1}
+  model: ${LLM_MODEL:qwen2.5:7b}
+  api-key: ${LLM_API_KEY:}

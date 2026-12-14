@@ -49,6 +49,15 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(e.getCode(), e.getMessage()));
     }
 
+    @ExceptionHandler(ExternalApiException.class)
+    public ResponseEntity<ErrorResponse> handleExternalApi(ExternalApiException e) {
+        log.error("외부 API 오류: code={}, message={}", e.getCode(), e.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(new ErrorResponse(e.getCode(), e.getMessage()));
+    }
+
     /** 로그인 실패 (아이디가 없거나 비밀번호가 틀림 → 어느 쪽인지 알려주지 않음) */
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException e) {
