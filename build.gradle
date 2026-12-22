@@ -13,6 +13,11 @@ java {
 	}
 }
 
+// Mockito가 테스트 중에 스스로 붙는(self-attach) 대신, 시작할 때 Java agent로 붙이도록 (경고 제거, 향후 JDK 대응)
+configurations {
+	mockitoAgent
+}
+
 repositories {
 	mavenCentral()
 }
@@ -31,9 +36,13 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	mockitoAgent('org.mockito:mockito-core') {
+		transitive = false
+	}
 	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+	jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
 }
