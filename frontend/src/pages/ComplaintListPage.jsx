@@ -4,14 +4,37 @@ import { api, formatDateTime } from '../api.js'
 import { STATUSES } from '../constants.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 
+const PAGE_SIZE = 20
+
+// 페이지 번호 버튼: 현재 페이지 앞뒤로 최대 10개만 보여준다
+function Pagination({ page, totalPages, onChange }) {
+  if (totalPages <= 1) return null
+  const start = Math.max(0, Math.min(page - 4, totalPages - 10))
+  const pages = Array.from({ length: Math.min(10, totalPages) }, (_, i) => start + i)
+  return (
+    <div className="pagination">
+      <button onClick={() => onChange(0)} disabled={page === 0}>«</button>
+      <button onClick={() => onChange(page - 1)} disabled={page === 0}>‹</button>
+      {pages.map((p) => (
+        <button key={p} className={p === page ? 'active' : ''} onClick={() => onChange(p)}>{p + 1}</button>
+      ))}
+      <button onClick={() => onChange(page + 1)} disabled={page >= totalPages - 1}>›</button>
+      <button onClick={() => onChange(totalPages - 1)} disabled={page >= totalPages - 1}>»</button>
+      <span className="muted small">{page + 1} / {totalPages.toLocaleString()} 페이지</span>
+    </div>
+  )
+}
+
 export default function ComplaintListPage() {
   // 상태 필터는 주소(?status=RECEIVED)에 둔다 → 새로고침·뒤로가기해도 필터가 유지된다
   const [searchParams, setSearchParams] = useSearchParams()
   const status = searchParams.get('status') ?? ''
+  const page = Number(searchParams.get('page') ?? 0)   // 페이지 번호도 주소에 둔다 (0부터)
   const navigate = useNavigate()
 
   // state: 값이 바뀌면 화면이 다시 그려진다
   const [complaints, setComplaints] = useState([])
+  const [pageInfo, setPageInfo] = useState({ totalElements: 0, totalPages: 0, delayedCount: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -21,23 +44,35 @@ export default function ComplaintListPage() {
     setLoading(true)
     setError(null)
 
-    api(`/complaints${status ? `?status=${status}` : ''}`)
-      .then((data) => { if (!ignore) setComplaints(data) })
+    const query = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
+    if (status) query.set('status', status)
+
+    api(`/complaints?${query}`)
+      .then((data) => {
+        if (ignore) return
+        setComplaints(data.content)
+        setPageInfo({ totalElements: data.totalElements, totalPages: data.totalPages, delayedCount: data.delayedCount })
+      })
       .catch((e) => { if (!ignore) setError(e.message) })
       .finally(() => { if (!ignore) setLoading(false) })
 
     return () => { ignore = true }
-  }, [status])
+  }, [status, page])
 
+  // 필터를 바꾸면 1페이지부터
   const changeFilter = (code) => setSearchParams(code ? { status: code } : {})
-  const delayedCount = complaints.filter((c) => c.delayed).length
+  const goPage = (p) => {
+    const next = { page: String(p) }
+    if (status) next.status = status
+    setSearchParams(next)
+  }
 
   return (
     <section>
       <div className="page-title">
         <h2>민원 목록</h2>
         <span className="summary">
-          총 {complaints.length}건 · 지연 <strong className="text-danger">{delayedCount}</strong>건
+          총 {pageInfo.totalElements.toLocaleString()}건 · 지연 <strong className="text-danger">{pageInfo.delayedCount.toLocaleString()}</strong>건
         </span>
         <Link to="/complaints/new" className="btn btn-primary">+ 민원 접수</Link>
       </div>
@@ -93,6 +128,10 @@ export default function ComplaintListPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {!error && (
+        <Pagination page={page} totalPages={pageInfo.totalPages} onChange={goPage} />
       )}
     </section>
   )

@@ -53,8 +53,8 @@ public class ComplaintSearchTool implements AgentTool {
         }
         int limit = ToolArgs.optionalInt(args, "limit", 10, 1, MAX_LIMIT);
 
-        var all = complaintService.findAll(status);
-        List<ComplaintSummary> items = all.stream().limit(limit).map(ComplaintSummary::from).toList();
-        return Map.of("totalCount", all.size(), "items", items);
+        var page = complaintService.findPage(status, 0, limit);         // 필요한 건수만 DB에서 가져옴
+        List<ComplaintSummary> items = page.content().stream().map(ComplaintSummary::from).toList();
+        return Map.of("totalCount", page.totalElements(), "items", items);
     }
 }

@@ -1,5 +1,7 @@
 package com.publicservice.agent_system.complaint;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,26 +12,48 @@ import java.util.Optional;
 
 public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
 
-    @Query("""
+    /**
+     * 민원 목록 한 페이지 (최신 접수순). Pageable이 LIMIT/OFFSET을 붙여 필요한 줄만 가져온다.
+     * fetch join이 있는 쿼리는 전체 건수를 세는 countQuery를 따로 적어 준다 (count에는 join이 필요 없음).
+     */
+    @Query(value = """
             select c from Complaint c
             join fetch c.applicant
             join fetch c.serviceType
             left join fetch c.department
             left join fetch c.assignee
-            order by c.receivedAt desc
-            """)
-    List<Complaint> findAllWithDetails();
+            order by c.receivedAt desc, c.id desc
+            """,
+            countQuery = "select count(c) from Complaint c")
+    Page<Complaint> findPageWithDetails(Pageable pageable);
 
-    @Query("""
+    @Query(value = """
             select c from Complaint c
             join fetch c.applicant
             join fetch c.serviceType
             left join fetch c.department
             left join fetch c.assignee
             where c.status = :status
-            order by c.receivedAt desc
+            order by c.receivedAt desc, c.id desc
+            """,
+            countQuery = "select count(c) from Complaint c where c.status = :status")
+    Page<Complaint> findPageWithDetailsByStatus(@Param("status") ComplaintStatus status, Pageable pageable);
+
+    /** 지연 건수 (목록 화면 상단 "지연 ○건") */
+    @Query("""
+            select count(c) from Complaint c
+            where (c.completedAt is not null and c.completedAt > c.dueAt)
+               or (c.completedAt is null and c.dueAt < :now)
             """)
-    List<Complaint> findAllWithDetailsByStatus(@Param("status") ComplaintStatus status);
+    long countDelayed(@Param("now") LocalDateTime now);
+
+    @Query("""
+            select count(c) from Complaint c
+            where c.status = :status
+              and ((c.completedAt is not null and c.completedAt > c.dueAt)
+                or (c.completedAt is null and c.dueAt < :now))
+            """)
+    long countDelayedByStatus(@Param("status") ComplaintStatus status, @Param("now") LocalDateTime now);
 
     @Query("""
             select c from Complaint c

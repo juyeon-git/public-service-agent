@@ -12,6 +12,8 @@ import com.publicservice.agent_system.global.exception.NotFoundException;
 import com.publicservice.agent_system.servicetype.ServiceType;
 import com.publicservice.agent_system.servicetype.ServiceTypeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,15 +33,26 @@ public class ComplaintService {
 
     // ===================== 조회 =====================
 
-    public List<ComplaintResponse> findAll(ComplaintStatus status) {
-        List<Complaint> complaints = (status == null)
-                ? complaintRepository.findAllWithDetails()
-                : complaintRepository.findAllWithDetailsByStatus(status);
+    static final int MAX_PAGE_SIZE = 100;
 
+    /** 민원 목록 한 페이지. 10만 건이 있어도 화면에 필요한 size건만 DB에서 가져온다 */
+    public ComplaintPageResponse findPage(ComplaintStatus status, int page, int size) {
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+            throw new BadRequestException("INVALID_PAGE", "page는 0 이상, size는 1~" + MAX_PAGE_SIZE + "이어야 합니다.");
+        }
+        PageRequest pageable = PageRequest.of(page, size);
         LocalDateTime now = LocalDateTime.now();
-        return complaints.stream()
-                .map(c -> ComplaintResponse.from(c, now))
-                .toList();
+
+        Page<Complaint> result = (status == null)
+                ? complaintRepository.findPageWithDetails(pageable)
+                : complaintRepository.findPageWithDetailsByStatus(status, pageable);
+        long delayed = (status == null)
+                ? complaintRepository.countDelayed(now)
+                : complaintRepository.countDelayedByStatus(status, now);
+
+        return new ComplaintPageResponse(
+                result.getContent().stream().map(c -> ComplaintResponse.from(c, now)).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages(), delayed);
     }
 
     public ComplaintResponse findById(Long id) {

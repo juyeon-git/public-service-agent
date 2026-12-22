@@ -219,3 +219,10 @@ a.btn { display: inline-block; text-decoration: none; }
 .key-facts { margin-top: 0.8rem; font-size: 0.85rem; color: #4b5563; }
 .key-facts summary { cursor: pointer; color: #1d4ed8; }
 .message.error ul { margin: 0.4rem 0 0; }
+
+/* 페이지 번호 */
+.pagination { display: flex; gap: 0.3rem; align-items: center; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+.pagination button { min-width: 2.2rem; padding: 0.35rem 0.6rem; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer; font: inherit; }
+.pagination button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pagination button:disabled { opacity: 0.4; cursor: default; }
+.pagination .muted { margin-left: 0.5rem; }

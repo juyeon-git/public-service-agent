@@ -17,10 +17,13 @@ public class ComplaintController {
 
     private final ComplaintService complaintService;
 
+    /** 민원 목록 (페이지 단위): GET /api/complaints?status=IN_PROGRESS&page=0&size=20 */
     @GetMapping
-    public List<ComplaintResponse> getComplaints(
-            @RequestParam(required = false) ComplaintStatus status) {   // ?status=IN_PROGRESS (선택)
-        return complaintService.findAll(status);
+    public ComplaintPageResponse getComplaints(
+            @RequestParam(required = false) ComplaintStatus status,     // 선택
+            @RequestParam(defaultValue = "0") int page,                 // 0부터 시작
+            @RequestParam(defaultValue = "20") int size) {
+        return complaintService.findPage(status, page, size);
     }
 
     @GetMapping("/{id}")

@@ -10,6 +10,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class OverdueComplaintsTool implements AgentTool {
 
+    private static final int MAX_ITEMS = 20;
+
     private final StatisticsService statisticsService;
 
     @Override
@@ -29,7 +31,8 @@ public class OverdueComplaintsTool implements AgentTool {
 
     @Override
     public Object execute(Map<String, Object> args) {
-        var items = statisticsService.overdueComplaints().stream().map(ComplaintSummary::from).toList();
-        return Map.of("count", items.size(), "items", items);
+        var all = statisticsService.overdueComplaints();
+        var items = all.stream().limit(MAX_ITEMS).map(ComplaintSummary::from).toList();   // AI에게는 기한이 오래된 20건만
+        return Map.of("count", all.size(), "items", items);
     }
 }
