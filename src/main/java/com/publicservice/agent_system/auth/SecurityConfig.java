@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()   // 로그인은 누구나
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/employees/**").hasRole("ADMIN")            // 직원 목록(배정용)은 관리자만
+                        .requestMatchers(HttpMethod.POST, "/api/documents/reindex").hasRole("ADMIN") // 문서 색인은 관리자만
                         .anyRequest().authenticated())                                    // 나머지는 로그인 필요
 
                 // ── 2. CSRF 방어: 쿠키(XSRF-TOKEN)로 토큰을 주고, 화면은 헤더(X-XSRF-TOKEN)로 돌려보낸다 ──

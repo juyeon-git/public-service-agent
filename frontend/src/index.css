@@ -192,3 +192,10 @@ a.btn { display: inline-block; text-decoration: none; }
   .agent-layout { grid-template-columns: 1fr; }
   .conversation-list { max-height: 200px; }
 }
+
+/* 출처 문서, 업무 문서 화면 */
+.sources { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed #d1d5db; font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sources details summary { cursor: pointer; color: #1d4ed8; }
+.sources details p { margin: 0.3rem 0 0.4rem 1rem; padding: 0.5rem 0.7rem; background: #fff; border-radius: 6px; white-space: pre-wrap; color: #374151; }
+.search-result { padding: 0.7rem 0; border-top: 1px solid var(--border); }
+.search-result p { margin: 0.3rem 0 0; white-space: pre-wrap; font-size: 0.88rem; color: #374151; line-height: 1.6; }

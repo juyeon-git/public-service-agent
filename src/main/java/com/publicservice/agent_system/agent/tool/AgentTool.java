@@ -1,7 +1,9 @@
 package com.publicservice.agent_system.agent.tool;
 
+import com.publicservice.agent_system.agent.AgentChatResponse;
 import com.publicservice.agent_system.agent.openai.OpenAiDto;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,6 +24,11 @@ public interface AgentTool {
 
     /** 실제 실행. 반환값은 JSON으로 바뀌어 AI에게 전달된다 */
     Object execute(Map<String, Object> args);
+
+    /** 실행 결과 중 화면에 "출처"로 보여줄 문서가 있으면 꺼낸다 (문서 검색 도구만 사용) */
+    default List<AgentChatResponse.Source> extractSources(Object result) {
+        return List.of();
+    }
 
     default OpenAiDto.Tool toDefinition() {
         return new OpenAiDto.Tool("function",

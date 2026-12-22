@@ -1,5 +1,6 @@
 package com.publicservice.agent_system.agent.conversation;
 
+import com.publicservice.agent_system.agent.AgentChatResponse.Source;
 import com.publicservice.agent_system.agent.AgentChatResponse.ToolCallLog;
 import com.publicservice.agent_system.auth.LoginEmployee;
 import com.publicservice.agent_system.employee.EmployeeRepository;
@@ -51,7 +52,7 @@ public class AgentConversationService {
         getMine(conversationId, user);
         return messageRepository.findByConversation_IdOrderByIdAsc(conversationId).stream()
                 .map(m -> new AgentMessageResponse(m.getId(), m.getRole().name().toLowerCase(), m.getContent(),
-                        readToolCalls(m.getToolCallsJson()), m.getCreatedAt()))
+                        readToolCalls(m.getToolCallsJson()), readSources(m.getSourcesJson()), m.getCreatedAt()))
                 .toList();
     }
 
@@ -65,7 +66,7 @@ public class AgentConversationService {
                         employeeRepository.getReferenceById(user.getEmployeeId()), question, now))
                 : getMine(conversationId, user);
         conversation.touch(now);
-        messageRepository.save(AgentMessage.of(conversation, AgentMessageRole.USER, question, null, now));
+        messageRepository.save(AgentMessage.of(conversation, AgentMessageRole.USER, question, null, null, now));
 
         // 최근 10개만 AI에게 보낸다 (오래된 대화까지 보내면 느려지고 비용·오답이 늘어남)
         List<AgentMessage> recent = new ArrayList<>(
@@ -78,13 +79,15 @@ public class AgentConversationService {
     }
 
     @Transactional
-    public void saveAnswer(Long conversationId, String answer, List<ToolCallLog> toolCalls) {
+    public void saveAnswer(Long conversationId, String answer, List<ToolCallLog> toolCalls, List<Source> sources) {
         AgentConversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new NotFoundException("AGENT_CONVERSATION_NOT_FOUND", "대화를 찾을 수 없습니다."));
         LocalDateTime now = LocalDateTime.now();
         conversation.touch(now);
         String toolCallsJson = toolCalls.isEmpty() ? null : JSON.writeValueAsString(toolCalls);
-        messageRepository.save(AgentMessage.of(conversation, AgentMessageRole.ASSISTANT, answer, toolCallsJson, now));
+        String sourcesJson = sources.isEmpty() ? null : JSON.writeValueAsString(sources);
+        messageRepository.save(AgentMessage.of(conversation, AgentMessageRole.ASSISTANT, answer,
+                toolCallsJson, sourcesJson, now));
     }
 
     @Transactional
@@ -99,6 +102,13 @@ public class AgentConversationService {
         return conversationRepository.findByIdAndEmployee_Id(conversationId, user.getEmployeeId())
                 .orElseThrow(() -> new NotFoundException(
                         "AGENT_CONVERSATION_NOT_FOUND", "대화를 찾을 수 없습니다. id=" + conversationId));
+    }
+
+    private List<Source> readSources(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        return Arrays.asList(JSON.readValue(json, Source[].class));
     }
 
     private List<ToolCallLog> readToolCalls(String json) {

@@ -97,9 +97,39 @@ CREATE TABLE agent_message (
     role            VARCHAR(20)  NOT NULL CHECK (role IN ('USER', 'ASSISTANT')),
     content         TEXT         NOT NULL,
     tool_calls      TEXT,                    -- AI가 사용한 도구 기록 (JSON 문자열)
+    sources         TEXT,                    -- AI 답변의 출처 문서 (JSON 문자열)
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_agent_message_conversation ON agent_message (conversation_id, message_id);
 
 COMMENT ON TABLE agent_conversation IS 'AI 업무지원 대화방';
 COMMENT ON TABLE agent_message      IS 'AI 업무지원 대화 메시지';
+
+-- 벡터(숫자 배열) 저장·검색 기능 켜기 (pgvector)
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- 9. 업무 문서 (src/main/resources/docs/*.md 파일 1개 = 1행)
+CREATE TABLE document (
+    document_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    file_name       VARCHAR(200) NOT NULL UNIQUE,
+    title           VARCHAR(200) NOT NULL,
+    content_hash    CHAR(64)     NOT NULL,          -- 파일 내용이 바뀌었는지 확인용 (SHA-256)
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 10. 문서 조각 + 임베딩 벡터 (bge-m3 모델 = 1024차원)
+CREATE TABLE document_chunk (
+    chunk_id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    document_id     BIGINT       NOT NULL REFERENCES document (document_id) ON DELETE CASCADE,
+    chunk_index     INTEGER      NOT NULL,
+    section         VARCHAR(200) NOT NULL,           -- 문서 안의 소제목 (출처 표시용)
+    content         TEXT         NOT NULL,
+    embedding       vector(1024) NOT NULL,
+    UNIQUE (document_id, chunk_index)
+);
+-- 코사인 거리 기준 근사 검색 인덱스 (HNSW)
+CREATE INDEX idx_document_chunk_embedding ON document_chunk USING hnsw (embedding vector_cosine_ops);
+
+COMMENT ON TABLE document       IS '업무 문서(지침)';
+COMMENT ON TABLE document_chunk IS '업무 문서 조각 + 임베딩 벡터 (RAG 검색용)';
