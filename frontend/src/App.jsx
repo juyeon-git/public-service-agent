@@ -7,6 +7,7 @@ import ComplaintCreatePage from './pages/ComplaintCreatePage.jsx'
 import StatisticsPage from './pages/StatisticsPage.jsx'
 import AgentPage from './pages/AgentPage.jsx'
 import DocumentsPage from './pages/DocumentsPage.jsx'
+import ReportPage from './pages/ReportPage.jsx'
 
 export default function App() {
   const { user, checking, logout } = useAuth()
@@ -16,11 +17,12 @@ export default function App() {
 
   return (
     <div className="layout">
-      <header className="header">
+      <header className="header no-print">
         <h1 className="logo">민원 업무지원 시스템</h1>
         <nav className="nav">
           <NavLink to="/complaints">민원 목록</NavLink>
           <NavLink to="/statistics">통계</NavLink>
+          <NavLink to="/reports">보고서</NavLink>
           <NavLink to="/agent">AI 업무지원</NavLink>
           <NavLink to="/documents">업무 문서</NavLink>
         </nav>
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="/statistics" element={<StatisticsPage />} />
           <Route path="/agent" element={<AgentPage />} />
           <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/reports" element={<ReportPage />} />
           <Route path="*" element={<p className="message">없는 화면입니다.</p>} />
         </Routes>
       </main>
